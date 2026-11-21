@@ -1,6 +1,6 @@
 {
   "name": "dhealth-insights",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "description": "dHealth Insights - A bulletin board Powered by dHealth Intelligence",
   "main": "server.js",
   "scripts": {
