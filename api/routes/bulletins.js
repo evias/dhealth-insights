@@ -242,4 +242,66 @@ router.post('/vote', async (req, res) => {
   }
 });
 
+/**
+ * @swagger
+ * /api/v1/bulletins/tags:
+ *   get:
+ *     tags:
+ *       - Bulletins
+ *     summary: List all bulletin tags
+ *     description: Returns all bulletin tags from the database.
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         required: false
+ *         schema:
+ *           type: number
+ *         description: The pagination page number.
+ *     responses:
+ *       200:
+ *         description: Bulletin Tags retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 page: 
+ *                   type: number
+ *                 total: 
+ *                   type: number
+ *                 tags:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                       name:
+ *                         type: string
+ *       400:
+ *         $ref: '#/components/schemas/Error'
+ *       500:
+ *         $ref: '#/components/schemas/Error'
+ */
+router.get('/tags', async (req, res) => {
+  try {
+    const { page, sort } = req.query;
+    let displayPage = !page ? 1 : parseInt(page);
+    const maxPerPage = 50;
+    const offsetPage = (displayPage-1) * maxPerPage;
+
+    const tags = insightsDb.getAllBulletinTags(maxPerPage, offsetPage);
+    const cntTags = insightsDb.getBulletinTagsCount();
+
+    return res.status(200).json({
+      tags: tags,
+      page: displayPage,
+      total: cntTags,
+    });
+  } catch (error) {
+    log.error('Error listing bulletins:', { error: error });
+    res.status(500).json({ error: 'Failed to list bulletins' });
+  }
+});
+
 module.exports = router;

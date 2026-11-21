@@ -231,6 +231,25 @@ const insightsDb = {
     return stmt.all(id)
   },
 
+  // TODO: this does not scale for a <select>; implement text tags search.
+  getAllBulletinTags(limit = 50, offset = 0) {
+    const stmt = db.prepare(`
+      SELECT
+        tags.*
+      FROM tags
+      ORDER BY name ASC
+      LIMIT ?
+      OFFSET ?
+    `);
+    const rows = stmt.all(limit, offset);
+    return rows;
+  },
+
+  getBulletinTagsCount() {
+    let stmt = db.prepare('SELECT COUNT(*) as count FROM tags');
+    return stmt.get().count ?? 0;
+  },
+
   // ----------------------------------------------------------------------------
   // Ads/CTA Tables:
   // - `cta_entries`

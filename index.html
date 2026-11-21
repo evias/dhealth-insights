@@ -90,6 +90,7 @@
   </header>
 
   <main x-data="glossary" x-init="annotate()" x-cloak>
+    <!-- TOOLBAR -->
     <div class="toolbar flex-wrap sm:text-center">
       <span class="tagline w-full sm:w-auto sm:text-xs sm:mb-2">// community-ranked bulletins &mdash; cast your vote</span>
       <div class="mx-auto">
@@ -99,6 +100,43 @@
         <button class="btn" @click="resetVotes()">RESET MY VOTES</button>
       </div>
     </div>
+    <!-- SEARCH -->
+    <div class="flex items-stretch align-items-center gap-2 w-full sm:mb-2">
+      <div class="relative flex-1 min-w-0">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none"
+            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.2-5.2M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
+        </svg>
+        <input
+          @keyup.prevent="filterByText()"
+          @change="filterByText()"
+          x-model="searchTerm"
+          type="search"
+          class="w-full h-11 rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800
+                        placeholder:text-slate-400 shadow-sm
+                        focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30
+                        transition-colors"
+          placeholder="Search insights…" />
+      </div>
+      <div class="relative shrink-0">
+        <select
+          @change="filterByTag($el.value)" 
+          class="h-11 appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-8 text-sm text-slate-600
+                      shadow-sm cursor-pointer
+                      focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30
+                      transition-colors">
+          <option value="">All tags</option>
+          <template x-for="tag in bulletinTags" :key="tag.name">
+            <option :value="tag.name" x-text="tag.name"></option>
+          </template>
+        </select>
+        <svg class="absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none"
+            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+        </svg>
+      </div>
+    </div>
+    <!-- FEED -->
     <div
       x-ref="content"
       id="feed"
@@ -471,13 +509,14 @@
         glossaryEntries: {},
         latestBulletins: [],
         loaded: false,
+        lastLoaded: 0,
       });
 
       Alpine.data('glossary', () => ({
         terms: {},
 
         async init() {
-          this.$watch('$store.feed_state.loaded', (loaded) => {
+          this.$watch('$store.feed_state.lastLoaded', (loaded) => {
             if (loaded) this.$nextTick(() => {
               this.terms = this.$store.feed_state.glossaryEntries;
               this.annotate();
@@ -572,11 +611,13 @@
         copyYear: '2026',
         licenseMarkdown: '',
         latestBulletins: [],
+        bulletinsCache: [],
         bulletinsScores: {},
         knownUserVotes: {},
         insightsUserID: '',
         sortedBy: 'hot',
         ctaEntries: [],
+        bulletinTags: [],
 
         // State
         loadingInfo: false,
@@ -605,6 +646,7 @@
           await this.loadCTAEntries();
           await this.loadLatestBulletins(1);
           await this.loadSubscribersCount();
+          await this.loadBulletinTags();
 
           this.knownUserVotes = JSON.parse(localStorage.getItem(this.STORAGE_KEY)||'{}'); // {id: 1|-1}
 
@@ -626,8 +668,6 @@
           if (!!term && term.length && /^[a-z0-9-_%]{1,64}$/i.test(term)) {
             this.searchTerm = term;
           }
-
-          // TODO: highlight searchTerm
         },
 
         paginate(p) {
@@ -715,6 +755,28 @@
           this.showUnsubscribe = true;
         },
 
+        filterByText() {
+          if (!this.searchTerm.length) {
+            this.latestBulletins = [...this.bulletinsCache];
+          } else {
+            this.latestBulletins = this.bulletinsCache.filter(item => {
+              return item.title.includes(this.searchTerm) ||
+                    item.excerpt.includes(this.searchTerm) ||
+                    item.content.includes(this.searchTerm);
+            });
+          }
+        },
+
+        filterByTag(tag) {
+          if (!tag.length) {
+            this.latestBulletins = [...this.bulletinsCache];
+          } else {
+            this.latestBulletins = this.bulletinsCache.filter(item => {
+              return item.tags.includes(tag);
+            });
+          }
+        },
+
         // API Helpers
 
         async loadSystemInfo() {
@@ -786,13 +848,16 @@
               if (a === true) {
                 // APPEND mode ("load more")
                 this.latestBulletins.push(...data.bulletins);
+                this.bulletinsCache = [...this.latestBulletins];
               } else {
                 // SET mode ("view page x")
                 this.latestBulletins = data.bulletins;
+                this.bulletinsCache = [...data.bulletins];
               }
 
               Alpine.store('feed_state').latestBulletins = this.latestBulletins;
               Alpine.store('feed_state').loaded = true;
+              Alpine.store('feed_state').lastLoaded = new Date().toISOString();
 
               this.currentBulletinsPage = data.page;
               this.totalLatestBulletins = data.total;
@@ -809,6 +874,18 @@
           }
           finally {
             this.loadingBulletins = false;
+          }
+        },
+
+        async loadBulletinTags() {
+          try {
+            const response = await fetch('/api/v1/bulletins/tags')
+            if (response.ok) {
+              const data = await response.json();
+              this.bulletinTags = data.tags;
+            }
+          } catch (error) {
+            log.error('Error loading tags', { error: error.message });
           }
         },
 
