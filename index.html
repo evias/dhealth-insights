@@ -504,6 +504,13 @@
   </footer>
 
   <script>
+    /**
+     * Alpine.js Glossary Annotations
+     *
+     * - $store("feed_state")
+     * - .glossary-term
+     * - Sponsored links
+     **/
     document.addEventListener('alpine:init', () => {
       Alpine.store('feed_state', {
         glossaryEntries: {},
@@ -605,6 +612,7 @@
         // Config
         STORAGE_KEY: 'aidh_insights_prev_votes_v1',
         PROFILE_KEY: 'aidh_insights_uid',
+        PREF_SORT_KEY: 'aidh_insights_prefs_v1_sortby',
 
         // Data
         appVersion: '@main/dev',
@@ -638,17 +646,12 @@
         // UI Helpers
 
         async init() {
+          // client-side stuff first
           this.insightsUserID = localStorage.getItem(this.PROFILE_KEY)||this.getRandomUserID();
           localStorage.setItem(this.PROFILE_KEY, this.insightsUserID);
 
-          await this.loadSystemInfo();
-          await this.loadGlossary();
-          await this.loadCTAEntries();
-          await this.loadLatestBulletins(1);
-          await this.loadSubscribersCount();
-          await this.loadBulletinTags();
-
           this.knownUserVotes = JSON.parse(localStorage.getItem(this.STORAGE_KEY)||'{}'); // {id: 1|-1}
+          this.sortedBy = localStorage.getItem(this.PREF_SORT_KEY) || 'hot';
 
           // do we have a bulletin ID in the URL?
           const params = new URLSearchParams(window.location.search);
@@ -668,6 +671,14 @@
           if (!!term && term.length && /^[a-z0-9-_%]{1,64}$/i.test(term)) {
             this.searchTerm = term;
           }
+
+          // load from remote at the end.
+          await this.loadSystemInfo();
+          await this.loadGlossary();
+          await this.loadCTAEntries();
+          await this.loadLatestBulletins(1, this.sortedBy);
+          await this.loadSubscribersCount();
+          await this.loadBulletinTags();
         },
 
         paginate(p) {
@@ -675,7 +686,7 @@
             return false;
           }
 
-          this.loadLatestBulletins(p);
+          this.loadLatestBulletins(p, this.sortedBy);
         },
 
         getRandomUserID() {
@@ -722,6 +733,8 @@
           if (! ['hot', 'new', 'top'].includes(by)) by = 'hot';
 
           this.sortedBy = by;
+          localStorage.setItem(this.PREF_SORT_KEY, this.sortedBy);
+
           await this.loadLatestBulletins(this.currentBulletinsPage, by);
         },
 
