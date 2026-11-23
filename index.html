@@ -99,15 +99,17 @@
         <button class="btn" :class="{'active': sortedBy === 'top'}" @click="sortBy('top')">TOP</button>
         <button class="btn" @click="resetVotes()">RESET MY VOTES</button>
       </div>
+      <div class="hidden print:block!" x-text="'RANKING: ' + sortedBy"></div>
     </div>
     <!-- SEARCH -->
-    <div class="flex items-stretch align-items-center gap-2 w-full sm:mb-2 print:hidden">
+    <div class="flex items-stretch align-items-center gap-2 w-full mb-2 print:hidden">
       <div class="relative flex-1 min-w-0">
         <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none"
             xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.2-5.2M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
         </svg>
         <input
+          name="term"
           @keyup.prevent="filterByText()"
           @change="filterByText()"
           x-model="searchTerm"
@@ -120,6 +122,7 @@
       </div>
       <div class="relative shrink-0">
         <select
+          name="tag"
           @change="filterByTag($el.value)" 
           class="h-11 appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-8 text-sm text-slate-600
                       shadow-sm cursor-pointer
@@ -215,6 +218,7 @@
           <!-- bulletin -->
           <article
             class="bulletin"
+            :data-bulletin-id="bulletin.id"
             :class="{
               'bg-(--panel)': !highlightedBulletin || highlightedBulletin.id !== bulletin.id,
               'bg-sky-100': !!highlightedBulletin && highlightedBulletin.id === bulletin.id,
@@ -260,7 +264,7 @@
                 </div>
               </div>
               <div class="flex flex-row items-start min-w-0">
-                <p class="min-w-0 break-words text-justify" x-text="bulletin.excerpt"></p>
+                <p class="min-w-0 break-words text-justify print:hidden" x-text="bulletin.excerpt"></p>
                 <div class="ml-2 mt-6 sm:mt-4">
                   <button
                     type="button"
@@ -311,7 +315,7 @@
                 <button
                   type="button"
                   class="sm:w-[120px] grow rounded-md bg-(--line-strong) px-2 sm:px-4 py-1.5 sm:py-2.5 text-sm font-semibold text-center text-white shadow-sm transition-colors hover:cursor-pointer hover:bg-(--steel-dark) focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 active:scale-[0.98]"
-                  @click.prevent="printBulletin(bulletin.id)"
+                  @click.prevent="printBulletin(bulletin)"
                 >
                   <div class="w-auto mx-auto flex flex-col gap-2 sm:flex-row sm:flex-wrap items-center text-center">
                     <svg
@@ -327,7 +331,7 @@
                 <button
                   type="button"
                   class="sm:w-[120px] grow rounded-md bg-(--line-strong) px-2 sm:px-4 py-1.5 sm:py-2.5 text-sm font-semibold text-center text-white shadow-sm transition-colors hover:cursor-pointer hover:bg-(--steel-dark) focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 active:scale-[0.98]"
-                  @click.prevent="emailBulletin(bulletin.id)">
+                  @click.prevent="emailBulletin(bulletin)">
                   <div class="w-auto mx-auto flex flex-col gap-2 sm:flex-row sm:flex-wrap items-center text-center">
                     <svg
                       xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -342,7 +346,7 @@
                 <button
                   type="button"
                   class="sm:w-[120px] grow rounded-md bg-(--line-strong) px-2 sm:px-4 py-1.5 sm:py-2.5 text-sm font-semibold text-center text-white shadow-sm transition-colors hover:cursor-pointer hover:bg-(--steel-dark) focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 active:scale-[0.98]"
-                  @click.prevent="shareBulletin(bulletin.id)">
+                  @click.prevent="shareBulletin(bulletin)">
                   <div class="w-auto mx-auto flex flex-col gap-2 sm:flex-row sm:flex-wrap items-center text-center">
                     <svg
                       xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -389,7 +393,11 @@
       </div>
     </div>
 
-    <div x-show="showLicense" class="print:hidden! fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" @click.self="showLicense = false">
+    <div
+      x-show="showLicense"
+      @click.self="showLicense = false"
+      class="print:hidden! fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+    >
       <div class="bg-white rounded-lg shadow-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         <div class="sticky top-0 bg-white border-b p-4 flex justify-between items-center">
           <h2 class="text-2xl font-bold">dHealth Insights License</h2>
@@ -401,7 +409,11 @@
       </div>
     </div>
 
-    <div x-show="showSubscribe" class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="showSubscribe = false">
+    <div
+      x-show="showSubscribe"
+      @click.self="showSubscribe = false"
+      class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+    >
       <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
         <button type="button" aria-label="Close"
           @click="showSubscribe = false"
@@ -454,7 +466,11 @@
       </div>
     </div>
 
-    <div x-show="showThankYou" class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="showThankYou = false">
+    <div
+      x-show="showThankYou" 
+      @click.self="showThankYou = false"
+      class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+    >
       <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
         <button type="button" aria-label="Close"
           @click="showThankYou = false"
@@ -482,7 +498,11 @@
       </div>
     </div>
 
-    <div x-show="showUnsubscribe" class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="showUnsubscribe = false">
+    <div
+      x-show="showUnsubscribe"
+      @click.self="showUnsubscribe = false"
+      class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+    >
       <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
         <button type="button" aria-label="Close"
           @click="showUnsubscribe = false"
@@ -527,6 +547,64 @@
         </div>
       </div>
     </div>
+
+    <div
+      x-show="showSocialShare"
+      @click.self="showSocialShare = false"
+      class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+    >
+      <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
+        <button type="button" aria-label="Close"
+          @click="showSocialShare = false"
+          class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600">
+          <!-- x-mark -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        <div class="px-6 py-8 sm:px-8">
+          <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-sky-100">
+            <!-- envelope -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h2 class="text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            dHealth Insights • Share Online
+          </h2>
+          <p class="mt-2 text-center text-sm leading-relaxed text-slate-500">
+            Share your favourite insights with your friends and colleagues - straight to social networks.
+          </p>
+          <form class="mt-6 space-y-4" action="#" method="POST"
+            @submit.prevent="submitSocialShare()">
+            <div>
+              <input
+                type="hidden" name="bulletinID"
+                :value="!!sharingBulletin ? sharingBulletin.id : ''"
+              />
+              <select
+                name="shareType"
+                class="w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30"
+                @change="selectedSharePlatform = $el.value;"
+              >
+                <option value="" class="text-black-500">Select a platform</option>
+                <option value="twitter" class="text-blue-400">X (old Twitter)</option>
+                <option value="whatsapp" class="text-green-500">Whatsapp</option>
+                <option value="telegram" class="text-blue-600">Telegram</option>
+              </select>
+            </div>
+            <button
+              type="submit"
+              :disabled="isSharing"
+              class="w-full rounded-md bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 active:scale-[0.98] disabled:bg-gray-600"
+            >
+              Share now
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <footer>
@@ -548,6 +626,7 @@
           <p>
             © <span x-text="copyYear"></span> <a href="https://evi.as" target="_blank" rel="noopener" class="text-blue-600 hover:text-blue-700">Grégory Saive</a><span> for </span><a href="https://resoftware.es" target="_blank" rel="noopener" class="text-blue-600 hover:text-blue-700">re:Software S.L.</a><span>, All rights reserved.</span>
           </p>
+        </div>
       </div>
     </div>
   </footer>
@@ -675,19 +754,23 @@
         sortedBy: 'hot',
         ctaEntries: [],
         bulletinTags: [],
+        sharingBulletin: null,
+        selectedSharePlatform: "",
 
         // State
         loadingInfo: false,
+        isSubscribing: false,
+        loadingBulletins: false,
+        isSharing: false,
         showLicense: false,
         showSubscribe: false,
         showUnsubscribe: false,
         showThankYou: false,
+        showSocialShare: false,
         currentBulletinsPage: 1,
         totalLatestBulletins: 0,
         totalBulletinsPages: 1,
         shownBulletins: {},
-        loadingBulletins: false,
-        isSubscribing: false,
         subscribersCount: 0,
         highlightedPost: null,
         searchTerm: '',
@@ -836,6 +919,73 @@
             this.latestBulletins = this.bulletinsCache.filter(item => {
               return item.tags.includes(tag);
             });
+          }
+        },
+
+        // Printing single bulletin.
+        printBulletin(bulletin) {
+          const otherBulletins = document.querySelectorAll(
+            ".bulletin:not([data-bulletin-id='" + bulletin.id + "'])"
+          );
+
+          otherBulletins.forEach(elm => {
+            elm.classList.add("print:hidden!");
+          });
+
+          // back to global print style
+          window.addEventListener("afterprint", (e) => {
+            otherBulletins.forEach(elm => {
+              elm.classList.remove("print:hidden!");
+            });
+          });
+
+          window.print();
+        },
+
+        emailBulletin(bulletin) {
+          const note = `\n\nRead more at: https://insights.dhealth.com • Powered by dHealth Intelligence.`;
+          const body = encodeURIComponent(bulletin.content + note);
+          const subject = encodeURIComponent(bulletin.title);
+
+          window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
+        },
+
+        shareBulletin(bulletin) {
+          this.sharingBulletin = bulletin;
+          this.showSocialShare = true;
+        },
+
+        async submitSocialShare() {
+          this.isSharing = true;
+          try {
+            if (!this.selectedSharePlatform || !this.selectedSharePlatform.length) {
+              throw new Error("missing mandatory field");
+            }
+
+            const title = encodeURIComponent(this.sharingBulletin.title);
+            const postUrl = encodeURIComponent(`https://insights.dhealth.com/?post=${this.sharingBulletin.id}`);
+
+            let shareUrl = "";
+            switch (this.selectedSharePlatform) {
+            case "twitter":
+              shareUrl = `https://twitter.com/intent/tweet?text=${title}&url=${postUrl}`;
+              break;
+            case "whatsapp":
+              const titleWithLink = `${title} - Read more at: ${postUrl}`;
+              shareUrl = `https://wa.me/?text=${titleWithLink}`;
+              break;
+            case "telegram":
+              shareUrl = `https://telegram.me/share/url?text=${title}&url=${postUrl}`;
+              break;
+            }
+
+            window.open(shareUrl, '_blank');
+          } catch (error) {
+            log.error('Error sharing bulletin', { error });
+          } finally {
+            this.isSharing = false;
+            this.sharingBulletin = null;
+            this.showSocialShare = false;
           }
         },
 
