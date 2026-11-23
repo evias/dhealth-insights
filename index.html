@@ -93,7 +93,7 @@
     <!-- TOOLBAR -->
     <div class="toolbar flex-wrap sm:text-center">
       <span class="tagline w-full sm:w-auto sm:text-xs sm:mb-2">// community-ranked bulletins &mdash; cast your vote</span>
-      <div class="mx-auto">
+      <div class="mx-auto print:hidden">
         <button class="btn" :class="{'active': sortedBy === 'hot'}" @click="sortBy('hot')">HOT</button>
         <button class="btn" :class="{'active': sortedBy === 'new'}" @click="sortBy('new')">NEW</button>
         <button class="btn" :class="{'active': sortedBy === 'top'}" @click="sortBy('top')">TOP</button>
@@ -101,7 +101,7 @@
       </div>
     </div>
     <!-- SEARCH -->
-    <div class="flex items-stretch align-items-center gap-2 w-full sm:mb-2">
+    <div class="flex items-stretch align-items-center gap-2 w-full sm:mb-2 print:hidden">
       <div class="relative flex-1 min-w-0">
         <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none"
             xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -145,7 +145,7 @@
           <!-- ads CTA (cta_entries) -->
           <article
             x-show="b_i > 0 && b_i % 2 === 0"
-            class="cta-entry">
+            class="cta-entry print:hidden!">
             <div class="left-panel">
               <div class="mx-auto">
                 <a :href="'https://dhealth.com/contact'" target="_blank">
@@ -179,7 +179,7 @@
           <!-- newsletter CTA -->
           <article
             x-show="b_i > 0 && b_i % 3 === 0"
-            class="cta-entry">
+            class="cta-entry print:hidden!">
             <div class="left-panel">
               <div class="mx-auto">
                 <a @click.prevent="openSubscribe()" target="_blank" href="#" class="hover:cursor-pointer">
@@ -217,12 +217,13 @@
             class="bulletin"
             :class="{
               'bg-(--panel)': !highlightedBulletin || highlightedBulletin.id !== bulletin.id,
-              'bg-sky-100': !!highlightedBulletin && highlightedBulletin.id === bulletin.id
+              'bg-sky-100': !!highlightedBulletin && highlightedBulletin.id === bulletin.id,
+              'print:break-after-page': b_i < sortedBulletins.length-1
             }"
           >
             <div class="vote">
               <button
-                class="up"
+                class="up print:hidden!"
                 :class="{
                   'active': knownUserVotes[bulletin.id] === 1
                 }"
@@ -230,7 +231,7 @@
                 aria-label="Upvote">&#9650;</button>
               <span class="score" x-text="bulletinsScores[bulletin.id]"></span>
               <button
-                class="down"
+                class="down print:hidden!"
                 :class="{
                   'active': knownUserVotes[bulletin.id] === -1
                 }"
@@ -240,7 +241,7 @@
             <div class="w-full min-w-0 flex flex-col">
               <div class="flex flex-row items-center mb-2">
                 <h2 class="break-words" x-text="bulletin.title"></h2>
-                <div class="vote-mobile">
+                <div class="vote-mobile print:hidden!">
                   <button
                     class="up"
                     :class="{
@@ -264,7 +265,7 @@
                   <button
                     type="button"
                     title="Read more"
-                    class="hover:cursor-pointer"
+                    class="hover:cursor-pointer print:hidden!"
                     x-show="!shownBulletins[bulletin.id]"
                     @click="shownBulletins[bulletin.id] = true">
                     <!-- chevron-double-down -->
@@ -278,7 +279,7 @@
                   <button
                     type="button"
                     title="Hide bulletin"
-                    class="hover:cursor-pointer"
+                    class="hover:cursor-pointer print:hidden!"
                     x-show="shownBulletins[bulletin.id]"
                     @click="shownBulletins[bulletin.id] = false">
                     <!-- chevron-double-up -->
@@ -294,18 +295,18 @@
               </div>
               <div 
                 x-html="getBulletinHTML(bulletin)"
-                class="text-sm py-2 text-justify"
                 :class="{
                   'hidden': !shownBulletins[bulletin.id]
                 }"
+                class="text-sm py-2 text-justify print:block!"
               ></div>
-              <div class="meta">
+              <div class="meta print:hidden!">
                 <template x-for="(tag, t_i) in (bulletin.tags || '').split(',').map(t => t.trim()).filter(Boolean)" :key="b_i + '-' + t_i">
                   <span
                     class="chip" x-text="tag"></span>
                 </template>
               </div>
-              <div class="w-full mx-auto flex flex-wrap gap-6 items-center mt-2 min-w-0">
+              <div class="w-full mx-auto flex flex-wrap gap-6 items-center mt-2 min-w-0 print:hidden!">
                 <!-- printer -->
                 <button
                   type="button"
@@ -355,8 +356,8 @@
               </div>
               <div class="meta">
                 <span class="src date" x-text="getBulletinDate(bulletin)"></span>
-                <span class="src hidden sm:inline">sources: </span>
-                <ul class="min-w-0 hidden sm:flex sm:flex-row sm:flex-wrap gap-2">
+                <span class="src hidden sm:inline print:hidden">sources: </span>
+                <ul class="min-w-0 hidden sm:flex sm:flex-row sm:flex-wrap gap-2 print:text-center">
                   <template x-for="(src, i) in getSources(bulletin)" :key="src">
                     <li class="src">
                       <a :href="src" target="_blank" x-text="getSourceName(src)"></a>
@@ -388,7 +389,7 @@
       </div>
     </div>
 
-    <div x-show="showLicense" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" @click.self="showLicense = false">
+    <div x-show="showLicense" class="print:hidden! fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" @click.self="showLicense = false">
       <div class="bg-white rounded-lg shadow-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         <div class="sticky top-0 bg-white border-b p-4 flex justify-between items-center">
           <h2 class="text-2xl font-bold">dHealth Insights License</h2>
@@ -400,7 +401,7 @@
       </div>
     </div>
 
-    <div x-show="showSubscribe" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="showSubscribe = false">
+    <div x-show="showSubscribe" class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="showSubscribe = false">
       <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
         <button type="button" aria-label="Close"
           @click="showSubscribe = false"
@@ -453,7 +454,7 @@
       </div>
     </div>
 
-    <div x-show="showThankYou" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="showThankYou = false">
+    <div x-show="showThankYou" class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="showThankYou = false">
       <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
         <button type="button" aria-label="Close"
           @click="showThankYou = false"
@@ -481,7 +482,7 @@
       </div>
     </div>
 
-    <div x-show="showUnsubscribe" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="showUnsubscribe = false">
+    <div x-show="showUnsubscribe" class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="showUnsubscribe = false">
       <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
         <button type="button" aria-label="Close"
           @click="showUnsubscribe = false"
@@ -529,18 +530,18 @@
   </main>
 
   <footer>
-    <div class="mx-auto px-6 py-5">
-      <div class="flex flex-col gap-3 sm:flex-row items-center sm:items-center sm:justify-between">
+    <div class="mx-auto px-6 py-5 print:py-0">
+      <div class="flex flex-col gap-3 sm:flex-row items-center sm:items-center sm:justify-between print:flex-col">
         <div class="text-xs text-slate-500">
-          <p class="mb-2">Your Privacy Matters! We don't store any cookies, we prefer to <a href="https://buymeacoffee.com/evias" target="_blank">eat them</a>!</p>
+          <p class="mb-2 print:hidden">Your Privacy Matters! We don't store any cookies, we prefer to <a href="https://buymeacoffee.com/evias" target="_blank">eat them</a>!</p>
           <p>
             <span>Powered by </span>
             <a href="https://dhealth.com" target="_blank" rel="noopener" class="text-blue-600 hover:text-blue-700"><b>dHealth Intelligence</b></a> • 
-            <a class="hover:underline hover:opacity-80 transition-opacity" href="#" @click="openUnsubscribe()">Unsubscribe</a>
+            <a class="hover:underline hover:opacity-80 transition-opacity print:hidden" href="#" @click="openUnsubscribe()">Unsubscribe</a>
           </p>
         </div>
         <div class="text-xs text-center font-medium text-slate-600">
-          <p class="mb-2">
+          <p class="mb-2 print:hidden">
             <em x-text="appVersion"></em> • 
             <a class="hover:underline hover:opacity-80 transition-opacity" href="#" @click="openLicense()">LICENSE</a>
           </p>
