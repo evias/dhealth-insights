@@ -105,7 +105,7 @@ button.btn.active{background:var(--steel);border-color:var(--steel);color:#fff}
 
 .score{font-family:var(--mono);font-weight:600;font-size:.9rem}
 .bulletin h2{font-size:.98rem;font-weight:600;margin-bottom:.3rem;line-height:1.35;overflow-wrap:anywhere}
-.bulletin p{font-size:.85rem;color:var(--ink-soft);line-height:1.55;overflow-wrap:anywhere}
+.bulletin p.content{font-size:.85rem;color:var(--ink-soft);line-height:1.55;overflow-wrap:anywhere}
 .meta{margin-top:.55rem;display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;min-width:0}
 .chip{font-family:var(--mono);font-size:.64rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
   padding:.18rem .55rem;border-radius:var(--radius);background:var(--steel-tint);color:var(--steel-dark)}
