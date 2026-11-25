@@ -149,14 +149,42 @@ const insightsDb = {
 
   // Get bulletins by ID
   getBulletinByID(id) {
-    const stmt = db.prepare('SELECT * FROM bulletins WHERE id = ?');
+    const stmt = db.prepare(`
+      SELECT
+        bulletins.*,
+        (bulletins.upvotes - bulletins.downvotes) AS score,
+        COALESCE(GROUP_CONCAT(t.name, ','), '') AS tags
+      FROM bulletins
+      LEFT JOIN bulletin_tags bt_rel ON (
+        bt_rel.bulletin_id = bulletins.id
+      )
+      LEFT JOIN tags t ON (
+        t.id = bt_rel.tag_id
+      )
+      WHERE bulletins.id = ?
+      GROUP BY bulletins.id
+    `);
     const row = stmt.get(id);
     return row;
   },
 
   // Get bulletins by slug
   getBulletinBySlug(slug) {
-    const stmt = db.prepare('SELECT * FROM bulletins WHERE slug = ?');
+    const stmt = db.prepare(`
+      SELECT
+        bulletins.*,
+        (bulletins.upvotes - bulletins.downvotes) AS score,
+        COALESCE(GROUP_CONCAT(t.name, ','), '') AS tags
+      FROM bulletins
+      LEFT JOIN bulletin_tags bt_rel ON (
+        bt_rel.bulletin_id = bulletins.id
+      )
+      LEFT JOIN tags t ON (
+        t.id = bt_rel.tag_id
+      )
+      WHERE bulletins.slug = ?
+      GROUP BY bulletins.id
+    `);
     const row = stmt.get(slug);
     return row;
   },
