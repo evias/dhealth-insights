@@ -124,42 +124,44 @@
           </div>
         </div>
 
-        <div class="flex flex-row items-start min-w-0">
+        <div class="flex flex-row items-end min-w-0">
           <p
-            class="min-w-0 break-words text-justify print:hidden content"
+            class="min-w-0 max-w-[85%] break-words text-justify print:hidden content line-clamp-3"
             x-text="bulletin.excerpt"
           ></p>
-          <div class="ml-2 mt-6 sm:mt-4">
-            <button
-              type="button"
-              title="Read more"
-              class="hover:cursor-pointer print:hidden!"
-              x-show="!shownBulletins[bulletin.id]"
-              @click="shownBulletins[bulletin.id] = true">
-              <!-- chevron-double-down -->
-              <svg
-                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                stroke-width="1.5" stroke="currentColor"
-                class="size-6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 5.25 7.5 7.5 7.5-7.5m-15 6 7.5 7.5 7.5-7.5" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              title="Hide bulletin"
-              class="hover:cursor-pointer print:hidden!"
-              x-show="shownBulletins[bulletin.id]"
-              @click="shownBulletins[bulletin.id] = false">
-              <!-- chevron-double-up -->
-              <svg
-                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                stroke-width="1.5" stroke="currentColor"
-                class="size-6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 18.75 7.5-7.5 7.5 7.5" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 7.5-7.5 7.5 7.5" />
-              </svg>
-            </button>
-          </div>
+          <button
+            type="button"
+            title="Read more"
+            class="ml-1 inline-flex items-center gap-1 align-baseline text-sm font-semibold text-sky-700 hover:cursor-pointer hover:text-sky-900 transition-colors print:hidden!"
+            x-show="!shownBulletins[bulletin.id]"
+            @click="shownBulletins[bulletin.id] = true"
+          >
+            <span class="font-(family-name:--sans)">Read more</span>
+            <!-- chevron-double-down -->
+            <svg
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+              stroke-width="1.5" stroke="currentColor"
+              class="size-6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 5.25 7.5 7.5 7.5-7.5m-15 6 7.5 7.5 7.5-7.5" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            title="Hide bulletin"
+            class="ml-1 inline-flex items-center gap-1 align-baseline text-sm font-semibold text-sky-700 hover:cursor-pointer hover:text-sky-900 transition-colors print:hidden!"
+            x-show="shownBulletins[bulletin.id]"
+            @click="shownBulletins[bulletin.id] = false"
+          >
+            <span class="font-(family-name:--sans)">Show less</span>
+            <!-- chevron-double-up -->
+            <svg
+              xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+              stroke-width="1.5" stroke="currentColor"
+              class="size-6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 18.75 7.5-7.5 7.5 7.5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 7.5-7.5 7.5 7.5" />
+            </svg>
+          </button>
         </div>
 
         <div 
@@ -169,7 +171,12 @@
           }"
           class="text-sm py-2 text-justify print:block! content"
         ></div>
-        <div class="meta print:hidden!">
+        <div
+          class="min-w-0 mt-2 flex flex-wrap gap-2 print:hidden!"
+          :class="{
+            'hidden': !shownBulletins[bulletin.id]
+          }"
+        >
           <template x-for="(tag, t_i) in (bulletin.tags || '').split(',').map(t => t.trim()).filter(Boolean)" :key="b_i + '-' + t_i">
             <span
               class="chip" x-text="tag"></span>
