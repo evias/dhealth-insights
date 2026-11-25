@@ -1,8 +1,11 @@
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const config = require('./api/config');
 const { createLogger } = require('./api/logger');
 const { apiKeyAuth } = require('./api/middleware/auth');
+const { insightsDb } = require('./api/database');
+const { encodeAttributeJSON } = require('./api/encoder');
 
 const app = express();
 const bindHost = config.server.bindHost;
@@ -15,8 +18,53 @@ app.use(express.json({ limit: '1mb' }));
 
 // Serve bulletin board
 app.get('/', (req, res) => {
+  // TODO: SSR-FEED and SSR-DATA for better SEO/GEO
   res.sendFile(path.join(__dirname, 'index.html'));
 });
+
+// Serve bulletin component (SSR)
+app.get('/components/bulletin.html', (req, res) => {
+  const BULLETIN_TMPL = fs.readFileSync(
+    path.join(__dirname, 'components', 'bulletin.html'), 'utf8'
+  );
+
+  try {
+    const { id, idx } = req.query;
+    if (isNaN(parseInt(id)) || ! /^[a-z0-9-_]{1,64}$/i.test(id)) {
+      return res.status(400).json({ error: 'Invalid Request' });
+    }
+
+    const bulletin = insightsDb.getBulletinByID(id);
+    if (!bulletin) {
+      // do not make this a 404 - keep it opaque to outsiders.
+      return res.status(400).json({ error: 'Invalid Request' });
+    }
+
+    const vars = {
+      "TPL_BULLETIN_IDX": idx,
+      "TPL_BULLETIN": encodeAttributeJSON(bulletin),
+    };
+
+    const bulletinHtml = BULLETIN_TMPL.replace(/__([A-Z0-9_]+)__/g, (_, key) =>
+      vars[key] ?? ''
+    )
+
+    res.type("text/html").send(bulletinHtml);
+  } catch (error) {
+    log.error('Error rendering bulletin:', { error: error.message });
+    res.status(500).json({ error: 'Failed to render bulletin' });
+  }
+});
+
+// TODO: enable per-bulletin pages
+// app.get('/bulletin/:id', (req, res) => {
+//   res.sendFile(path.join(__dirname, 'index.html'));
+// });
+
+// TODO: enable per-tag pages
+// app.get('/tag/:id', (req, res) => {
+//   res.sendFile(path.join(__dirname, 'index.html'));
+// });
 
 // Serve SEO/Crawler files
 app.get('/robots.txt', (req, res) => {
