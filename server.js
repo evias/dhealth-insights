@@ -30,7 +30,7 @@ app.get('/components/bulletin.html', (req, res) => {
 
   try {
     const { id, idx } = req.query;
-    if (isNaN(parseInt(id)) || ! /^[a-z0-9-_]{1,64}$/i.test(id)) {
+    if (isNaN(parseInt(idx)) || ! /^[a-z0-9-_]{1,64}$/i.test(id)) {
       return res.status(400).json({ error: 'Invalid Request' });
     }
 
